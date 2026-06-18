@@ -1,0 +1,82 @@
+name: S3 Object Storage Automation Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+
+jobs:
+  s3-localstack-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      localstack:
+        image: localstack/localstack:3.6
+        ports:
+          - 4566:4566
+        env:
+          SERVICES: s3
+          AWS_DEFAULT_REGION: us-east-1
+
+    env:
+      S3_ENDPOINT_URL: http://localhost:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      S3_BUCKET_PREFIX: guru-s3-automation-ci
+      PYTHONPATH: src
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Wait for LocalStack S3
+        run: |
+          python - <<'PY'
+          import time
+          import boto3
+          from botocore.config import Config
+          from botocore.exceptions import EndpointConnectionError
+
+          client = boto3.client(
+              "s3",
+              endpoint_url="http://localhost:4566",
+              aws_access_key_id="test",
+              aws_secret_access_key="test",
+              region_name="us-east-1",
+              config=Config(s3={"addressing_style": "path"}),
+          )
+          for _ in range(30):
+              try:
+                  client.list_buckets()
+                  print("LocalStack S3 is ready")
+                  break
+              except EndpointConnectionError:
+                  time.sleep(2)
+          else:
+              raise RuntimeError("LocalStack S3 did not become ready")
+          PY
+
+      - name: Run PyTest suite
+        run: pytest tests
+
+      - name: Upload HTML test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s3-test-report
+          path: reports/s3_test_report.html

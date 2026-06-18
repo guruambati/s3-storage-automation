@@ -1,0 +1,9 @@
+[project]
+name = "s3-storage-automation"
+version = "0.1.0"
+description = "PyTest automation framework for S3-compatible object storage validation."
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
