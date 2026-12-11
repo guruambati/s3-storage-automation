@@ -147,18 +147,11 @@ The pipeline starts LocalStack, installs dependencies, runs the full PyTest suit
 ## Project documentation
 
 - [GitHub setup guide](docs/GITHUB_SETUP.md)
-- [Resume snippet](docs/RESUME_SNIPPET.md)
-- [Interview talk track](docs/INTERVIEW_TALK_TRACK.md)
 
-## Suggested GitHub repository settings
 
-- Repository name: `s3-storage-automation`
-- Description: `Python/PyTest framework for validating S3-compatible object storage APIs with LocalStack, Docker, and GitHub Actions.`
-- Topics: `python`, `pytest`, `boto3`, `s3`, `localstack`, `docker`, `github-actions`, `test-automation`, `sdet`, `object-storage`
+## Coverage
 
-## Resume alignment
-
-This project demonstrates:
+This project covers:
 
 - S3-compatible object storage testing
 - API automation using Python and Boto3
@@ -170,4 +163,4 @@ This project demonstrates:
 
 ## Disclaimer
 
-This project is an independent SDET portfolio project. It is not affiliated with AWS, LocalStack, NetApp, or StorageGRID.
+This is an independent open-source project. It is not affiliated with AWS or LocalStack.
